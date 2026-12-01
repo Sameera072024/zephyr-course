@@ -8,20 +8,31 @@ if LED_SUBSYSTEM
 
 choice LED_BLINK_SLEEP_TIME
 	prompt "LED blink sleep time"
-	default LED_BLINK_SLEEP_MEDIUM
+	default LED_BLINK_SLEEP_1S
 	help
 	  Select the sleep time between LED blink phases.
 
-config LED_BLINK_SLEEP_SHORT
-	bool "100ms (short)"
+config LED_BLINK_SLEEP_250MS
+	bool "250 ms"
 
-config LED_BLINK_SLEEP_MEDIUM
-	bool "1s (medium)"
+config LED_BLINK_SLEEP_500MS
+	bool "500 ms"
 
-config LED_BLINK_SLEEP_LONG
-	bool "5s (long)"
+config LED_BLINK_SLEEP_1S
+	bool "1 s"
+
+config LED_BLINK_SLEEP_2S
+	bool "2 s"
 
 endchoice
+
+# Hidden integer symbol that takes its value from the choice above
+config LED_BLINK_SLEEP_TIME_MS
+	int
+	default 250 if LED_BLINK_SLEEP_250MS
+	default 500 if LED_BLINK_SLEEP_500MS
+	default 1000 if LED_BLINK_SLEEP_1S
+	default 2000 if LED_BLINK_SLEEP_2S
 
 menuconfig LED_ADVANCED_SETTINGS
 	bool "Advanced LED settings"
@@ -39,10 +50,10 @@ config LED_BRIGHTNESS
 
 config LED_FADE_DURATION
 	int "LED fade duration (ms)"
+	range 0 5000
 	default 500
 	help
 	  Duration of the LED fade effect in milliseconds.
-
 
 menu "Expert settings"
 
