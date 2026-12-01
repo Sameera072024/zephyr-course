@@ -5,6 +5,8 @@
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/logging/log.h>
 
+#include "base_sensor_driver.h"
+
 #define DT_DRV_COMPAT base_sensor_driver
 
 LOG_MODULE_REGISTER(base_sensor_driver, LOG_LEVEL_INF);
@@ -61,26 +63,6 @@ static int base_sensor_set_blink_period(const struct device *dev,
 	data->blink_period_ms = period_ms;
 	LOG_INF("Blink period set to %u ms", period_ms);
 	return 0;
-}
-
-/* Custom API structure */
-struct base_sensor_driver_api {
-	/* Inherit standard sensor API as the first member */
-	struct sensor_driver_api sensor_api;
-	/* Custom function pointer */
-	int (*set_blink_period)(const struct device *dev, uint32_t period_ms);
-};
-
-/* Helper macro: cast device API to custom API and call */
-static inline const struct base_sensor_driver_api *
-base_sensor_get_api(const struct device *dev)
-{
-	return (const struct base_sensor_driver_api *)dev->api;
-}
-
-static inline int base_sensor_set_period(const struct device *dev, uint32_t ms)
-{
-	return base_sensor_get_api(dev)->set_blink_period(dev, ms);
 }
 
 /* Fill in custom API structure */

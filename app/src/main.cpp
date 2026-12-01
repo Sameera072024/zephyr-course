@@ -3,6 +3,8 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
+#include "../drivers/base_sensor_driver/base_sensor_driver.h"
+
 /* The devicetree node identifier for the "led0" alias. */
 #define LED_NODE DT_ALIAS(led2)
 
@@ -39,19 +41,6 @@ namespace  {
         LOG_INF("Channel ret %d", ret);
     }
 
-}
-
-/* Custom API declaration */
-struct base_sensor_driver_api {
-	struct sensor_driver_api sensor_api;
-	int (*set_blink_period)(const struct device *dev, uint32_t period_ms);
-};
-
-static inline int base_sensor_set_period(const struct device *dev, uint32_t ms)
-{
-	const struct base_sensor_driver_api *api =
-		(const struct base_sensor_driver_api *)dev->api;
-	return api->set_blink_period(dev, ms);
 }
 
 int main(void)
