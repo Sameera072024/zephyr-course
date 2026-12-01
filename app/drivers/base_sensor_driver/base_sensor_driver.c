@@ -27,7 +27,8 @@ static int base_sensor_sample_fetch(const struct device *dev,
 		return -ENOTSUP;
 	}
 
-	data->led_on = !data->led_on;
+	/* Change 1: Turn the LED ON instead of toggling */
+	data->led_on = true;
 	gpio_pin_set_dt(&led, data->led_on);
 	return 0;
 }
@@ -36,12 +37,16 @@ static int base_sensor_channel_get(const struct device *dev,
 				   enum sensor_channel chan,
 				   struct sensor_value *val)
 {
-	const struct base_sensor_data *data = dev->data;
+	struct base_sensor_data *data = dev->data;
 
 	if (chan != SENSOR_CHAN_VOLTAGE) {
 		return -ENOTSUP;
 	}
-	val->val1 = data->led_on ? 1 : 0;
+	/* Change 2: Turn the LED OFF */
+	data->led_on = false;
+	gpio_pin_set_dt(&led, data->led_on);
+	/* Return the state it was in before turning it off (or just return 0) */
+	val->val1 = 0; 
 	val->val2 = 0;
 	return 0;
 }
